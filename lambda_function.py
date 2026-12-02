@@ -80,7 +80,12 @@ def lambda_handler(event, context):
         # ==========================================================
         if table_name == 'event_comments':
             if body.get('type') == 'INSERT':
-                handle_comment_reply(db_manager, record)
+                handle_comment_reply(db_manager, record, {"type": "COMMENT_REPLY", "event_id": record.get('event_id')})
+            return {"statusCode": 200, "body": "Comment processed"}
+
+        if table_name == 'x_feed_comments':
+            if body.get('type') == 'INSERT':
+                handle_comment_reply(db_manager, record, {"type": "COMMENT_REPLY", "post_id": record.get('post_id')})
             return {"statusCode": 200, "body": "Comment processed"}
 
         # ==========================================================

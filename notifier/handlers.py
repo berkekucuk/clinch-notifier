@@ -182,13 +182,12 @@ def handle_event_went_live(db_manager, event_id):
                     data={"fight_id": first_fight_id, "type": "START"}
                 )
 
-def handle_comment_reply(db_manager, comment):
+def handle_comment_reply(db_manager, comment, data):
     """
     Scenario 5: Notify a user when someone replies to their comment.
     """
     replier_id = comment.get('user_id')
     recipient_id = comment.get('reply_to_user_id')
-    event_id = comment.get('event_id')
 
     if not recipient_id or recipient_id == replier_id or comment.get('is_deleted'):
         return
@@ -208,7 +207,7 @@ def handle_comment_reply(db_manager, comment):
         tokens=all_tokens,
         title=f"{username} yorumunu yanıtladı",
         body=content,
-        data={"type": "COMMENT_REPLY", "event_id": event_id}
+        data=data
     )
 
     if invalid_tokens:
