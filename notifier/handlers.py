@@ -181,3 +181,35 @@ def handle_event_went_live(db_manager, event_id):
                     body=f"{matchup}",
                     data={"fight_id": first_fight_id, "type": "START"}
                 )
+
+def handle_comment_reply(db_manager, comment):
+    """
+    Scenario 5: Notify a user when someone replies to their comment.
+    """
+    replier_id = comment.get('user_id')
+    recipient_id = comment.get('reply_to_user_id')
+    event_id = comment.get('event_id')
+
+    if not recipient_id or recipient_id == replier_id or comment.get('is_deleted'):
+        return
+
+    tokens = db_manager.get_device_tokens_for_user_ids([recipient_id])
+    all_tokens = tokens.get('android', []) + tokens.get('ios', [])
+    if not all_tokens:
+        logger.info("ℹ️ No tokens found for comment reply recipient.")
+        return
+
+    username = db_manager.get_username(replier_id) or "Biri"
+    content = (comment.get('content') or '').strip()
+    if len(content) > 150:
+        content = content[:147] + "..."
+
+    invalid_tokens = send_fcm_notification(
+        tokens=all_tokens,
+        title=f"{username} yorumunu yanıtladı",
+        body=content,
+        data={"type": "COMMENT_REPLY", "event_id": event_id}
+    )
+
+    if invalid_tokens:
+        db_manager.remove_invalid_tokens(invalid_tokens)

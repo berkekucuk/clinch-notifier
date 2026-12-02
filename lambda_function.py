@@ -5,7 +5,8 @@ from notifier.handlers import (
     handle_fight_result, 
     handle_next_fight_starting, 
     handle_manual_notification,
-    handle_event_went_live
+    handle_event_went_live,
+    handle_comment_reply
 )
 from notifier.supabase_manager import SupabaseManager
 
@@ -73,6 +74,14 @@ def lambda_handler(event, context):
             handle_next_fight_starting(db_manager, record)
 
             return {"statusCode": 200, "body": "Fight updates processed"}
+
+        # ==========================================================
+        # SCENARIO 4: COMMENT REPLY (Notify the replied-to user)
+        # ==========================================================
+        if table_name == 'event_comments':
+            if body.get('type') == 'INSERT':
+                handle_comment_reply(db_manager, record)
+            return {"statusCode": 200, "body": "Comment processed"}
 
         # ==========================================================
         # UNKNOWN SCENARIO

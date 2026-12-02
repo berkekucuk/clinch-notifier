@@ -115,6 +115,11 @@ class SupabaseManager:
             return {'android': [], 'ios': []}
         profiles = self.client.table("profiles").select("id").in_("username", usernames).execute()
         user_ids = [p['id'] for p in (profiles.data or []) if p.get('id')]
+        return self.get_device_tokens_for_user_ids(user_ids)
+
+
+    def get_device_tokens_for_user_ids(self, user_ids):
+        """Retrieve device tokens for specific user IDs, categorized by platform."""
         if not user_ids:
             return {'android': [], 'ios': []}
         res = self.client.table("user_device_tokens").select("fcm_token,platform").in_("user_id", user_ids).execute()
@@ -130,6 +135,12 @@ class SupabaseManager:
                 else:
                     tokens['android'].append(token)
         return tokens
+
+
+    def get_username(self, user_id):
+        """Get the username of a user."""
+        res = self.client.table("profiles").select("username").eq("id", user_id).limit(1).execute()
+        return res.data[0].get('username') if res.data else None
 
 
     def remove_invalid_tokens(self, tokens_to_remove):
