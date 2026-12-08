@@ -16,7 +16,9 @@ def send_fcm_notification(tokens, title=None, body=None, data=None, is_alarm=Fal
         return []
 
     data = data or {}
-    context = f"type={data.get('type')} fight_id={data.get('fight_id')}"
+    context = " ".join(
+        f"{key}={data[key]}" for key in ("type", "fight_id", "event_id", "post_id") if data.get(key)
+    )
 
     chunk_size = 500
     total_sent = 0
@@ -57,10 +59,6 @@ def send_fcm_notification(tokens, title=None, body=None, data=None, is_alarm=Fal
             response = _loop.run_until_complete(messaging.send_each_for_multicast_async(msg))
             total_sent += response.success_count
             total_failed += response.failure_count
-            logger.info(
-                "📦 FCM chunk %d (%s): %d successful, %d failed.",
-                chunk_no, context, response.success_count, response.failure_count
-            )
 
             if response.failure_count > 0:
                 error_counts = Counter()
